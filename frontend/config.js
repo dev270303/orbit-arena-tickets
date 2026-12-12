@@ -8,7 +8,7 @@ window.APP_CONFIG = {
 
   // Cloudflare Turnstile *site key* (public). Leave '' to skip the bot check.
   // The matching *secret key* goes only on the server (Render env var TURNSTILE_SECRET).
-  TURNSTILE_SITE_KEY: '',
+  TURNSTILE_SITE_KEY: '0x4AAAAAAGsiPulO6Pobjjzg',
 
   // Exposes window.__arena for debugging. Keep false in production.
   DEBUG: false,
