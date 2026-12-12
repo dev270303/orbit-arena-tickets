@@ -1,0 +1,76 @@
+# Runs the whole site on one server (Oracle Cloud VM):
+#   caddy  - HTTPS (free automatic certificates), serves the frontend, forwards /api to the API
+#   api    - Spring Boot backend (not reachable from the internet directly)
+#   db     - PostgreSQL (on a private network with no internet access at all)
+# Start:  docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=${PG_SHARED_BUFFERS:-128MB}", "-c", "max_connections=30"]
+    environment:
+      POSTGRES_DB: tickets
+      POSTGRES_USER: tickets
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tickets -d tickets"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/tickets
+      DATABASE_USERNAME: tickets
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      CORS_ORIGINS: https://${DOMAIN:?Set DOMAIN in .env}
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
+      TURNSTILE_HOSTNAME: ${DOMAIN}
+      # Caddy puts the real visitor IP in X-Real-IP (and removes any fake copy sent by the visitor)
+      CLIENT_IP_HEADER: X-Real-IP
+      DB_POOL_SIZE: "8"
+      # Java memory. Default suits the 6 GB Arm server; on the 1 GB E2.1.Micro set in .env:
+      #   JAVA_OPTS=-Xmx256m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+      JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=50 -XX:+UseSerialGC -Xss512k}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [internal, web]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend:/srv/site:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [web]
+
+networks:
+  internal:
+    internal: true   # no route to the internet
+  web: {}
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

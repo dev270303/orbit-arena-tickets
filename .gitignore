@@ -1,0 +1,17 @@
+# Java / Maven
+backend/target/
+*.class
+*.jar
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets — never commit these
+.env
+*.env

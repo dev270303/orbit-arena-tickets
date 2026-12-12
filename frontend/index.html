@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Orbit Arena · 3D Tickets</title>
+  <meta name="description" content="Pick your seat in a 3D stadium and see the view before you buy.">
+  <meta name="theme-color" content="#060a10">
+  <meta name="referrer" content="no-referrer">
+  <!-- Security policy: only this site's own scripts (+ Cloudflare's bot check) may run, and data may only be
+       sent to your API. If your API isn't on onrender.com, edit connect-src below. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Bt9aPLnAa28gb2/YeYvSJVpbiOJ4CvxTfygEW5d7DT4=' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.onrender.com http://localhost:8080 http://127.0.0.1:8080; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+  <canvas id="scene" aria-label="3D stadium seat map"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">ORBIT ARENA</span>
+      <span class="muted">Tickets</span>
+      <span id="modeBadge" class="badge">…</span>
+    </div>
+    <div class="match">
+      <div id="matchName">Loading match…</div>
+      <div id="matchMeta" class="muted"></div>
+    </div>
+  </header>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <div id="hint" class="hint"></div>
+
+  <footer class="bar">
+    <div class="bar-info">
+      <div id="bigNum" class="big">—</div>
+      <div>
+        <div id="infoTitle" class="info-title">Pick a section</div>
+        <div id="infoSub" class="muted">Loading seats…</div>
+        <div class="legend">
+          <span><i class="dot free"></i>Available</span>
+          <span><i class="dot taken"></i>Taken</span>
+          <span><i class="dot mine"></i>Your pick</span>
+          <button id="availBtn" class="link-btn" type="button" aria-pressed="false">Show availability</button>
+        </div>
+      </div>
+    </div>
+    <div id="chips" class="chips"></div>
+    <div class="bar-actions">
+      <button id="backBtn" class="btn ghost" hidden>← Stadium</button>
+      <button id="viewBtn" class="btn ghost" hidden>View from seat</button>
+      <button id="buyBtn" class="btn primary" disabled>Select seats</button>
+    </div>
+  </footer>
+
+  <div id="loader" class="loader">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <div id="loaderMsg">Building the stadium…</div>
+      <button id="demoBtn" class="btn ghost" hidden>Use demo mode instead</button>
+    </div>
+  </div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <section id="checkoutView">
+        <h2 id="checkoutTitle">Checkout</h2>
+        <p class="muted">Your seats are held for <b id="countdown">8:00</b></p>
+        <ul id="summary" class="summary"></ul>
+        <div class="total"><span>Total</span><b id="totalAmt"></b></div>
+        <form id="checkoutForm">
+          <label>Full name<input id="nameInput" required minlength="2" maxlength="100" autocomplete="name" pattern="[A-Za-z\u00C0-\u024F\u0900-\u097F .'\-]{2,100}" title="Letters, spaces, . ' and - only"></label>
+          <label>Email<input id="emailInput" type="email" required maxlength="150" autocomplete="email"></label>
+          <p class="note">Test mode — no real payment is taken.</p>
+          <div class="modal-actions">
+            <button type="button" id="cancelBtn" class="btn ghost">Cancel</button>
+            <button type="submit" id="payBtn" class="btn primary">Pay</button>
+          </div>
+        </form>
+      </section>
+      <section id="successView" hidden>
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="logo">ORBIT ARENA</span>
+            <span class="badge live">CONFIRMED</span>
+          </div>
+          <div class="ticket-code" id="ticketCode"></div>
+          <ul id="ticketSeats" class="ticket-seats"></ul>
+          <div class="ticket-row"><span id="ticketName"></span><b id="ticketTotal"></b></div>
+        </div>
+        <p class="muted center">Show this booking code at the gate.</p>
+        <div class="modal-actions"><button id="doneBtn" class="btn primary">Done</button></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="turnstileBox" class="turnstile-box" hidden>
+    <div class="muted">Quick check that you're human…</div>
+    <div id="turnstileWidget"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
